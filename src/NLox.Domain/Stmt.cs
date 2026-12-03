@@ -14,6 +14,7 @@ public abstract class Stmt
         T VisitPrintStmt(Print stmt);
         T VisitVarStmt(Var stmt);
         T VisitBlockStmt(Block stmt);
+        T VisitClassStmt(Class stmt);
     }
     
     public abstract T Accept<T>(IVisitor<T> visitor);
@@ -95,5 +96,14 @@ public abstract class Stmt
         [DebuggerStepThrough]
         public override T Accept<T>(IVisitor<T> visitor) =>
             visitor.VisitWhileStmt(this);
+    }
+
+    public class Class(Token name, IReadOnlyList<Function> methods) : Stmt
+    {
+        public Token Name => name;
+        public IReadOnlyList<Function> Methods => methods;
+        
+        public override T Accept<T>(IVisitor<T> visitor) =>
+            visitor.VisitClassStmt(this);
     }
 }

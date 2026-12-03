@@ -19,6 +19,13 @@ public class Resolver(Interpreter interpreter, IErrorReporter errorReporter) : E
         return null;
     }
     
+    object? Stmt.IVisitor<object?>.VisitClassStmt(Stmt.Class stmt)
+    {
+        Declare(stmt.Name);
+        Define(stmt.Name);
+        return null;
+    }
+    
     object? Stmt.IVisitor<object?>.VisitVarStmt(Stmt.Var stmt)
     {
         Declare(stmt.Name);

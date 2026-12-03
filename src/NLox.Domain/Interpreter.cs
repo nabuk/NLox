@@ -113,6 +113,14 @@ public class Interpreter : Stmt.IVisitor<object?>, Expr.IVisitor<object?>
         ExecuteBlock(stmt.Statements, new EnvironmentScope(environment));
         return null;
     }
+    
+    object? Stmt.IVisitor<object?>.VisitClassStmt(Stmt.Class stmt)
+    {
+        environment.Define(stmt.Name.Lexeme, null);
+        var @class = new LoxClass(stmt.Name.Lexeme);
+        environment.Assign(stmt.Name, @class);
+        return null;
+    }
 
     object? Expr.IVisitor<object?>.VisitBinaryExpr(Expr.Binary expr)
     {

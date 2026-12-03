@@ -23,6 +23,9 @@ public class Parser(IReadOnlyList<Token> tokens, IErrorReporter errorReporter)
     {
         try
         {
+            if (Match(TokenType.Class))
+                return ClassDeclaration();
+            
             if (Match(TokenType.Fun))
                 return Function("function");
             
@@ -36,6 +39,21 @@ public class Parser(IReadOnlyList<Token> tokens, IErrorReporter errorReporter)
             Synchronize();
             return null;
         }
+    }
+
+    private Stmt ClassDeclaration()
+    {
+        var name = Consume(TokenType.Identifier, "Expect class name.");
+        Consume(TokenType.LeftBrace, "Expect '{' before class body.");
+
+        var methods = new List<Stmt.Function>();
+        while (!Check(TokenType.RightBrace) && !IsAtEnd()) {
+            methods.Add(Function("method"));
+        }
+
+        Consume(TokenType.RightBrace, "Expect '}' after class body.");
+
+        return new Stmt.Class(name, methods);
     }
 
     private Stmt VarDeclaration()
