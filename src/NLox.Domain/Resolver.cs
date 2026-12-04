@@ -23,6 +23,13 @@ public class Resolver(Interpreter interpreter, IErrorReporter errorReporter) : E
     {
         Declare(stmt.Name);
         Define(stmt.Name);
+
+        foreach (var method in stmt.Methods)
+        {
+            var declaration = FunctionType.Method;
+            ResolveFunction(method, declaration);
+        }
+        
         return null;
     }
     

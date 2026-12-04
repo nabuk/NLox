@@ -117,7 +117,15 @@ public class Interpreter : Stmt.IVisitor<object?>, Expr.IVisitor<object?>
     object? Stmt.IVisitor<object?>.VisitClassStmt(Stmt.Class stmt)
     {
         environment.Define(stmt.Name.Lexeme, null);
-        var @class = new LoxClass(stmt.Name.Lexeme);
+        
+        var methods = new Dictionary<string, LoxFunction>();
+        foreach (var method in stmt.Methods)
+        {
+            var function = new LoxFunction(method, environment);
+            methods.Add(method.Name.Lexeme, function);
+        }
+
+        var @class = new LoxClass(stmt.Name.Lexeme, methods);
         environment.Assign(stmt.Name, @class);
         return null;
     }

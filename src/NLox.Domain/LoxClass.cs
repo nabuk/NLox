@@ -1,6 +1,6 @@
 namespace NLox.Domain;
 
-public class LoxClass(string name) : ILoxCallable
+public class LoxClass(string name, IReadOnlyDictionary<string, LoxFunction> methods) : ILoxCallable
 {
     public int Arity => 0;
     
@@ -9,6 +9,9 @@ public class LoxClass(string name) : ILoxCallable
         var instance = new LoxInstance(this);
         return instance;
     }
+
+    public LoxFunction? FindMethod(string methodName) =>
+        methods.GetValueOrDefault(methodName);
     
     public override string ToString() => name;
 }
