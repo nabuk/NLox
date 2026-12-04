@@ -224,12 +224,16 @@ public class Parser(IReadOnlyList<Token> tokens, IErrorReporter errorReporter)
             var equals = Previous();
             var value = Assignment();
 
-            if (expr is Expr.Variable variable)
+            switch (expr)
             {
-                return new Expr.Assign(variable.Name, value);
+                case Expr.Variable variable:
+                    return new Expr.Assign(variable.Name, value);
+                case Expr.Get get:
+                    return new Expr.Set(get.Object, get.Name, value);
+                default:
+                    Error(equals, "Invalid assignment target.");
+                    break;
             }
-
-            Error(equals, "Invalid assignment target.");
         }
         
         return expr;
@@ -295,6 +299,11 @@ public class Parser(IReadOnlyList<Token> tokens, IErrorReporter errorReporter)
         {
             if (Match(TokenType.LeftParen))
                 expr = FinishCall(expr);
+            else if (Match(TokenType.Dot))
+            {
+                var name = Consume(TokenType.Identifier, "Expect property name after '.'.");
+                expr = new Expr.Get(expr, name);
+            }
             else
                 break;
         }

@@ -179,6 +179,15 @@ public class Interpreter : Stmt.IVisitor<object?>, Expr.IVisitor<object?>
         return function.Call(this, arguments);
     }
 
+    object? Expr.IVisitor<object?>.VisitGetExpr(Expr.Get expr)
+    {
+        var @object = Evaluate(expr.Object);
+        if (@object is LoxInstance instance)
+            return instance.Get(expr.Name);
+        
+        throw new RuntimeError(expr.Name, "Only instances have properties.");
+    }
+
     object? Expr.IVisitor<object?>.VisitLogicalExpr(Expr.Logical expr)
     {
         var left = Evaluate(expr.Left);
@@ -194,6 +203,18 @@ public class Interpreter : Stmt.IVisitor<object?>, Expr.IVisitor<object?>
         }
 
         return Evaluate(expr.Right);
+    }
+
+    object? Expr.IVisitor<object?>.VisitSetExpr(Expr.Set expr)
+    {
+        var @object = Evaluate(expr.Object);
+        
+        if (@object is not LoxInstance instance)
+            throw new RuntimeError(expr.Name, "Only instances have fields.");
+        
+        var value = Evaluate(expr.Value);
+        instance.Set(expr.Name, value);
+        return value;
     }
 
     object? Expr.IVisitor<object?>.VisitGroupingExpr(Expr.Grouping expr) =>

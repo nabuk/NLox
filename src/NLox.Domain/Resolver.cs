@@ -112,6 +112,12 @@ public class Resolver(Interpreter interpreter, IErrorReporter errorReporter) : E
         return null;
     }
     
+    object? Expr.IVisitor<object?>.VisitGetExpr(Expr.Get expr)
+    {
+        Resolve(expr.Object);
+        return null;
+    }
+    
     object? Expr.IVisitor<object?>.VisitGroupingExpr(Expr.Grouping expr)
     {
         Resolve(expr.Expression);
@@ -127,6 +133,13 @@ public class Resolver(Interpreter interpreter, IErrorReporter errorReporter) : E
     {
         Resolve(expr.Left);
         Resolve(expr.Right);
+        return null;
+    }
+    
+    object? Expr.IVisitor<object?>.VisitSetExpr(Expr.Set expr)
+    {
+        Resolve(expr.Value);
+        Resolve(expr.Object);
         return null;
     }
     

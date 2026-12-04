@@ -32,6 +32,12 @@ public class AstPrinter : Expr.IVisitor<string>
     
     string Expr.IVisitor<string>.VisitCallExpr(Expr.Call expr) =>
         Parenthesize("call", [expr.Callee, ..expr.Arguments]);
+    
+    string Expr.IVisitor<string>.VisitGetExpr(Expr.Get expr) =>
+        Parenthesize("get", [expr.Object, expr.Name]);
+    
+    string Expr.IVisitor<string>.VisitSetExpr(Expr.Set expr) =>
+        Parenthesize("set", [expr.Object, expr.Name, expr.Value]);
 
     private string Parenthesize(string name, params object?[] args)
     {

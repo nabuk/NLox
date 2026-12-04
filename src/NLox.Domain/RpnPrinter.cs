@@ -30,6 +30,12 @@ public class RpnPrinter : Expr.IVisitor<string>
 
     string Expr.IVisitor<string>.VisitLogicalExpr(Expr.Logical expr) =>
         Render(expr.Left, expr.Right, expr.Operator.Lexeme);
+    
+    string Expr.IVisitor<string>.VisitGetExpr(Expr.Get expr) =>
+        Render(expr.Object, expr.Name, "get");
+    
+    string Expr.IVisitor<string>.VisitSetExpr(Expr.Set expr) =>
+        Render(expr.Object, expr.Name, expr.Value, "set");
 
     string Expr.IVisitor<string>.VisitCallExpr(Expr.Call expr) =>
         Render([.. expr.Arguments.AsEnumerable().Reverse(), expr.Callee, "call"]);

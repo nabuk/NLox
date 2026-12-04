@@ -14,10 +14,12 @@ public abstract class Expr
         T VisitAssignExpr(Assign expr);
         T VisitLogicalExpr(Logical expr);
         T VisitCallExpr(Call expr);
+        T VisitGetExpr(Get expr);
+        T VisitSetExpr(Set expr);
     }
 
     public abstract T Accept<T>(IVisitor<T> visitor);
-    
+
     public class Binary(Expr left, Token @operator, Expr right) : Expr
     {
         public Expr Left => left;
@@ -28,30 +30,30 @@ public abstract class Expr
         public override T Accept<T>(IVisitor<T> visitor) =>
             visitor.VisitBinaryExpr(this);
     }
-    
+
     public class Grouping(Expr expression) : Expr
     {
         public Expr Expression => expression;
-        
+
         [DebuggerStepThrough]
         public override T Accept<T>(IVisitor<T> visitor) =>
             visitor.VisitGroupingExpr(this);
     }
-    
+
     public class Literal(object? value) : Expr
     {
         public object? Value => value;
-        
+
         [DebuggerStepThrough]
         public override T Accept<T>(IVisitor<T> visitor) =>
             visitor.VisitLiteralExpr(this);
     }
-    
+
     public class Unary(Token @operator, Expr right) : Expr
     {
         public Token Operator => @operator;
         public Expr Right => right;
-        
+
         [DebuggerStepThrough]
         public override T Accept<T>(IVisitor<T> visitor) =>
             visitor.VisitUnaryExpr(this);
@@ -60,7 +62,7 @@ public abstract class Expr
     public class Variable(Token name) : Expr
     {
         public Token Name => name;
-        
+
         [DebuggerStepThrough]
         public override T Accept<T>(IVisitor<T> visitor) =>
             visitor.VisitVariableExpr(this);
@@ -86,7 +88,7 @@ public abstract class Expr
         public override T Accept<T>(IVisitor<T> visitor) =>
             visitor.VisitLogicalExpr(this);
     }
-    
+
     public class Call(Expr callee, Token paren, IReadOnlyList<Expr> arguments) : Expr
     {
         public Expr Callee => callee;
@@ -96,5 +98,26 @@ public abstract class Expr
         [DebuggerStepThrough]
         public override T Accept<T>(IVisitor<T> visitor) =>
             visitor.VisitCallExpr(this);
+    }
+
+    public class Get(Expr @object, Token name) : Expr
+    {
+        public Expr Object => @object;
+        public Token Name => name;
+        
+        [DebuggerStepThrough]
+        public override T Accept<T>(IVisitor<T> visitor) =>
+            visitor.VisitGetExpr(this);
+    }
+
+    public class Set(Expr @object, Token name, Expr value) : Expr
+    {
+        public Expr Object => @object;
+        public Token Name => name;
+        public Expr Value => value;
+        
+        [DebuggerStepThrough]
+        public override T Accept<T>(IVisitor<T> visitor) =>
+            visitor.VisitSetExpr(this);
     }
 }
