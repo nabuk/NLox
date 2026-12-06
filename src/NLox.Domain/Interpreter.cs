@@ -224,6 +224,9 @@ public class Interpreter : Stmt.IVisitor<object?>, Expr.IVisitor<object?>
         instance.Set(expr.Name, value);
         return value;
     }
+    
+    object? Expr.IVisitor<object?>.VisitThisExpr(Expr.This expr) =>
+        LookupVariable(expr.Keyword, expr);
 
     object? Expr.IVisitor<object?>.VisitGroupingExpr(Expr.Grouping expr) =>
         Evaluate(expr.Expression);

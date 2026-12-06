@@ -3,6 +3,13 @@ namespace NLox.Domain;
 public sealed class LoxFunction(Stmt.Function declaration, EnvironmentScope closure) : ILoxCallable
 {
     public int Arity => declaration.Parameters.Count;
+
+    public LoxFunction Bind(LoxInstance instance)
+    {
+        var environment = new EnvironmentScope(closure);
+        environment.Define("this", instance);
+        return new LoxFunction(declaration, environment);
+    }
     
     public object? Call(Interpreter interpreter, IReadOnlyList<object?> arguments)
     {

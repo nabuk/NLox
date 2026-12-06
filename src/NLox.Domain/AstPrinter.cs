@@ -39,6 +39,9 @@ public class AstPrinter : Expr.IVisitor<string>
     string Expr.IVisitor<string>.VisitSetExpr(Expr.Set expr) =>
         Parenthesize("set", [expr.Object, expr.Name, expr.Value]);
 
+    string Expr.IVisitor<string>.VisitThisExpr(Expr.This expr) =>
+        expr.Keyword.Lexeme;
+
     private string Parenthesize(string name, params object?[] args)
     {
         var value = string.Join("", args.Select(x => $" {Render(this)}"));

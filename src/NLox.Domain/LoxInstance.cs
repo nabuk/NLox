@@ -11,11 +11,10 @@ public class LoxInstance(LoxClass @class)
         
         var method = @class.FindMethod(name.Lexeme);
         if (method != null)
-            return method;
+            return method.Bind(this);
         
         throw new RuntimeError(name, $"Undefined property '{name.Lexeme}'.");
     }
-        
     
     public void Set(Token name, object? value) =>
         fields[name.Lexeme] = value;

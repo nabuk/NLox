@@ -23,6 +23,13 @@ public class Resolver(Interpreter interpreter, IErrorReporter errorReporter) : E
     {
         Declare(stmt.Name);
         Define(stmt.Name);
+        
+        BeginScope();
+        scopes.Peek().Add("this", new VarMeta(new Token(TokenType.This, "this", null, stmt.Name.Line))
+        {
+            Defined = true,
+            Used = true
+        });
 
         foreach (var method in stmt.Methods)
         {
@@ -30,6 +37,7 @@ public class Resolver(Interpreter interpreter, IErrorReporter errorReporter) : E
             ResolveFunction(method, declaration);
         }
         
+        EndScope();
         return null;
     }
     
@@ -147,6 +155,12 @@ public class Resolver(Interpreter interpreter, IErrorReporter errorReporter) : E
     {
         Resolve(expr.Value);
         Resolve(expr.Object);
+        return null;
+    }
+
+    object? Expr.IVisitor<object?>.VisitThisExpr(Expr.This expr)
+    {
+        ResolveLocal(expr, expr.Keyword);
         return null;
     }
     

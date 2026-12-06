@@ -16,6 +16,7 @@ public abstract class Expr
         T VisitCallExpr(Call expr);
         T VisitGetExpr(Get expr);
         T VisitSetExpr(Set expr);
+        T VisitThisExpr(This expr);
     }
 
     public abstract T Accept<T>(IVisitor<T> visitor);
@@ -119,5 +120,14 @@ public abstract class Expr
         [DebuggerStepThrough]
         public override T Accept<T>(IVisitor<T> visitor) =>
             visitor.VisitSetExpr(this);
+    }
+    
+    public class This(Token keyword) : Expr
+    {
+        public Token Keyword => keyword;
+        
+        [DebuggerStepThrough]
+        public override T Accept<T>(IVisitor<T> visitor) =>
+            visitor.VisitThisExpr(this);
     }
 }
