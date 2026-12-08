@@ -4,6 +4,7 @@ public class Resolver(Interpreter interpreter, IErrorReporter errorReporter) : E
 {
     private readonly Stack<Dictionary<string, VarMeta>> scopes = new();
     private FunctionType currentFunction = FunctionType.None;
+    private ClassType currentClass = ClassType.None;
     
     public void Resolve(IEnumerable<Stmt> stmts)
     {
@@ -21,6 +22,9 @@ public class Resolver(Interpreter interpreter, IErrorReporter errorReporter) : E
     
     object? Stmt.IVisitor<object?>.VisitClassStmt(Stmt.Class stmt)
     {
+        var enclosingClass = currentClass;
+        currentClass = ClassType.Class;
+        
         Declare(stmt.Name);
         Define(stmt.Name);
         
@@ -34,10 +38,16 @@ public class Resolver(Interpreter interpreter, IErrorReporter errorReporter) : E
         foreach (var method in stmt.Methods)
         {
             var declaration = FunctionType.Method;
+            if (method.Name.Lexeme == "init")
+            {
+                declaration = FunctionType.Initializer;
+            }
+            
             ResolveFunction(method, declaration);
         }
         
         EndScope();
+        currentClass = enclosingClass;
         return null;
     }
     
@@ -99,9 +109,15 @@ public class Resolver(Interpreter interpreter, IErrorReporter errorReporter) : E
     {
         if (currentFunction == FunctionType.None)
             errorReporter.Error(stmt.Keyword, "Can't return from top-level code.");
-        
+
         if (stmt.Value != null)
+        {
+            if (currentFunction == FunctionType.Initializer)
+                errorReporter.Error(stmt.Keyword, "Can't return a value from an initializer.");
+            
             Resolve(stmt.Value);
+        }
+            
         return null;
     }
     
@@ -160,6 +176,12 @@ public class Resolver(Interpreter interpreter, IErrorReporter errorReporter) : E
 
     object? Expr.IVisitor<object?>.VisitThisExpr(Expr.This expr)
     {
+        if (currentClass == ClassType.None)
+        {
+            errorReporter.Error(expr.Keyword, "Can't use 'this' outside of a class.");
+            return null;
+        }
+        
         ResolveLocal(expr, expr.Keyword);
         return null;
     }

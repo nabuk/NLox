@@ -58,7 +58,7 @@ public class Interpreter : Stmt.IVisitor<object?>, Expr.IVisitor<object?>
 
     object? Stmt.IVisitor<object?>.VisitFunctionStmt(Stmt.Function stmt)
     {
-        var function = new LoxFunction(stmt, environment);
+        var function = new LoxFunction(stmt, environment, isInitializer: false);
         environment.Define(stmt.Name.Lexeme, function);
         return null;
     }
@@ -121,7 +121,7 @@ public class Interpreter : Stmt.IVisitor<object?>, Expr.IVisitor<object?>
         var methods = new Dictionary<string, LoxFunction>();
         foreach (var method in stmt.Methods)
         {
-            var function = new LoxFunction(method, environment);
+            var function = new LoxFunction(method, environment, isInitializer: false);
             methods.Add(method.Name.Lexeme, function);
         }
 

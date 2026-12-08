@@ -1,6 +1,6 @@
 namespace NLox.Domain;
 
-public sealed class LoxFunction(Stmt.Function declaration, EnvironmentScope closure) : ILoxCallable
+public sealed class LoxFunction(Stmt.Function declaration, EnvironmentScope closure, bool isInitializer) : ILoxCallable
 {
     public int Arity => declaration.Parameters.Count;
 
@@ -8,7 +8,7 @@ public sealed class LoxFunction(Stmt.Function declaration, EnvironmentScope clos
     {
         var environment = new EnvironmentScope(closure);
         environment.Define("this", instance);
-        return new LoxFunction(declaration, environment);
+        return new LoxFunction(declaration, environment, isInitializer);
     }
     
     public object? Call(Interpreter interpreter, IReadOnlyList<object?> arguments)
@@ -24,8 +24,14 @@ public sealed class LoxFunction(Stmt.Function declaration, EnvironmentScope clos
         }
         catch (Return e)
         {
+            if (isInitializer)
+                return closure.GetAt(0, "this");
+            
             return e.Value;
         }
+
+        if (isInitializer)
+            return closure.GetAt(0, "this");
         
         return null;
     }
